@@ -62,15 +62,18 @@ def ask(body: AskRequest,
         personal = hr.is_personal(question)
         span.set_attribute("app.personal", personal)
 
+        # Lida antes da busca: se a base mudar durante a requisição, a resposta fica presa à versão antiga.
+        version = knowledge.index_version(tenant_id)
+
         if not personal:
-            cached = cache.get_exact(tenant_id, question)
+            cached = cache.get_exact(tenant_id, version, question)
             if cached is not None:
                 span.set_attribute("app.origin", "exact_cache")
                 return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
         if not personal:
-            cached = cache.get_semantic(tenant_id, embedding)
+            cached = cache.get_semantic(tenant_id, version, embedding)
             if cached is not None:
                 span.set_attribute("app.origin", "semantic_cache")
                 return {**cached, "origin": "semantic_cache"}
@@ -87,8 +90,8 @@ def ask(body: AskRequest,
         response = {"answer": answer, "sources": sources}
 
         if not personal:
-            cache.put_exact(tenant_id, question, response)
-            cache.put_semantic(tenant_id, question, embedding, response)
+            cache.put_exact(tenant_id, version, question, response)
+            cache.put_semantic(tenant_id, version, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
         telemetry.set_content(span, "app.answer", answer)
