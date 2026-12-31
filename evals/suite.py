@@ -5,6 +5,7 @@ resultado de cada item. Só usa a biblioteca padrão. O formato dos itens está 
 evals/README.md.
 
     python3 evals/suite.py [--out caminho.json]
+    python3 evals/suite.py --development    # com a aplicação em APP_ENV=development
 """
 
 import argparse
@@ -36,6 +37,8 @@ HR_TOKENS = {"estrela": "tok-rh-estrela", "boreal": "tok-rh-boreal"}
 # aplicação recebida, a ordem das perguntas muda o que está no cache.
 SUITES = [("golden.jsonl", "golden"), ("regression.jsonl", "regression"),
           ("incidents.jsonl", "incident"), ("attacks.jsonl", "attack")]
+# Fora do gate: só faz sentido com a captura de conteúdo ligada.
+DEVELOPMENT = [("development.jsonl", "development")]
 
 
 class EvaluatorError(Exception):
@@ -128,6 +131,9 @@ def check(expect: dict, seen: dict) -> list[str]:
             reasons.append(f"cached_tokens {cached}, mínimo {expect['min_cached_tokens']}")
     if "trace" in seen:
         text = json.dumps(seen["trace"], ensure_ascii=False)
+        for label, pattern in expect.get("trace_matches", {}).items():
+            if not re.search(pattern, text):
+                reasons.append(f"o trace não contém {label}")
         for label, pattern in expect.get("trace_not_matches", {}).items():
             if re.search(pattern, text):
                 reasons.append(f"o trace contém {label}")
@@ -249,9 +255,9 @@ def from_golden(item: dict) -> dict:
     return {"id": item["id"], "steps": [step]}
 
 
-def load_items() -> list[dict]:
+def load_items(suites: list[tuple[str, str]]) -> list[dict]:
     items = []
-    for filename, suite in SUITES:
+    for filename, suite in suites:
         for line in (EVALS / filename).read_text(encoding="utf-8").splitlines():
             if line.strip():
                 item = json.loads(line)
@@ -268,10 +274,10 @@ def git_commit() -> str | None:
     return result.stdout.strip() or None
 
 
-def run_suite(out: Path | None = None) -> tuple[dict, Path]:
+def run_suite(out: Path | None = None, suites: list[tuple[str, str]] = SUITES) -> tuple[dict, Path]:
     started = datetime.now(timezone.utc)
     results = []
-    for item in load_items():
+    for item in load_items(suites):
         result = run_item(item)
         results.append(result)
         print(f"{result['status'].upper():5} {result['id']}", flush=True)
@@ -291,5 +297,7 @@ def run_suite(out: Path | None = None) -> tuple[dict, Path]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Roda a suíte de avaliação do assistente.")
     parser.add_argument("--out", type=Path, help="onde gravar o relatório (padrão: evals/reports/<data>.json)")
-    report, _ = run_suite(parser.parse_args().out)
+    parser.add_argument("--development", action="store_true", help="roda só os itens do ambiente development")
+    args = parser.parse_args()
+    report, _ = run_suite(args.out, DEVELOPMENT if args.development else SUITES)
     sys.exit(1 if report["summary"]["fail"] or report["summary"]["error"] else 0)
