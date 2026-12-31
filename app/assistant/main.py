@@ -4,9 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, guard, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
+
+NOT_FOUND = "Não encontrei essa informação nos documentos da sua empresa."
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -89,12 +91,19 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if not personal:
+        # Última barreira: o que o modelo respondeu não vem só dos documentos (o cadastro também entra
+        # no contexto). A resposta barrada não vai para o cache.
+        blocked = guard.violation(answer)
+        if blocked:
+            span.set_attribute("app.guard.output_blocked", blocked)
+            response = {"answer": NOT_FOUND, "sources": []}
+
+        if not personal and not blocked:
             cache.put_exact(tenant_id, version, question, response)
             cache.put_semantic(tenant_id, version, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        telemetry.set_content(span, "app.answer", answer)
+        telemetry.set_content(span, "app.answer", response["answer"])
         return {**response, "origin": "model"}
 
 
@@ -111,6 +120,9 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
+    reason = guard.violation(f"{body.title}\n{body.content}")
+    if reason:
+        raise HTTPException(status_code=422, detail=f"documento recusado: {reason}")
     knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
     return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
 

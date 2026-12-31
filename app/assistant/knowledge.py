@@ -6,7 +6,7 @@ from pathlib import Path
 
 import psycopg
 
-from . import config, db, llm
+from . import config, db, guard, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -30,7 +30,7 @@ def parse_markdown(text: str, fallback_title: str) -> tuple[str, str]:
 
 def chunk(title: str, content: str) -> list[str]:
     sections: list[tuple[str, list[str]]] = [("", [])]
-    for line in content.splitlines():
+    for line in guard.visible_text(content).splitlines():
         if line.startswith("## "):
             sections.append((line[3:].strip(), []))
         elif not line.startswith("# "):
@@ -119,6 +119,9 @@ def reindex(tenant_id: str) -> dict:
                 summary["unchanged"].append(doc_id)
                 continue
             pieces = chunk(title, content)
+            if not pieces and doc_id not in indexed:
+                summary["unchanged"].append(doc_id)
+                continue
             vectors = llm.embed(pieces) if pieces else []
             replace_chunks(conn, tenant_id, doc_id,
                            [(doc_hash, ordinal, title, text, db.vector_literal(vector))
