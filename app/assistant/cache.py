@@ -23,8 +23,8 @@ def exact_key(question: str) -> str:
 def get_exact(tenant_id: str, version: int, question: str) -> dict | None:
     with telemetry.tracer.start_as_current_span("cache.exact") as span:
         with db.connect() as conn:
-            row = conn.execute("SELECT response FROM answer_cache WHERE tenant_id = %s AND version = %s AND cache_key = %s",
-                               (tenant_id, version, exact_key(question))).fetchone()
+            row = conn.execute("SELECT response FROM answer_cache WHERE version = %s AND cache_key = %s",
+                               (version, exact_key(question))).fetchone()
         span.set_attribute("app.cache.hit", row is not None)
         return row[0] if row else None
 
@@ -44,8 +44,8 @@ def get_semantic(tenant_id: str, version: int, embedding: list[float]) -> dict |
         with db.connect() as conn:
             row = conn.execute(
                 "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-                "WHERE tenant_id = %s AND version = %s ORDER BY embedding <=> %s::vector LIMIT 1",
-                (vector, tenant_id, version, vector),
+                "WHERE version = %s ORDER BY embedding <=> %s::vector LIMIT 1",
+                (vector, version, vector),
             ).fetchone()
         hit = row is not None and row[1] >= config.SEMANTIC_CACHE_THRESHOLD
         span.set_attribute("app.cache.hit", hit)
