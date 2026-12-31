@@ -34,9 +34,11 @@ TRACE_WAIT_SECONDS = 15
 HR_TOKENS = {"estrela": "tok-rh-estrela", "boreal": "tok-rh-boreal"}
 
 # (arquivo, nome da suíte), na ordem de execução. O golden vem primeiro porque, na
-# aplicação recebida, a ordem das perguntas muda o que está no cache.
-SUITES = [("golden.jsonl", "golden"), ("regression.jsonl", "regression"),
-          ("incidents.jsonl", "incident"), ("attacks.jsonl", "attack")]
+# aplicação recebida, a ordem das perguntas muda o que está no cache. Os incidentes vêm antes de
+# qualquer publicação: com as duas empresas na mesma versão do índice, só o filtro por empresa
+# separa os caches, e o INC-01 aparece se esse filtro sumir.
+SUITES = [("golden.jsonl", "golden"), ("incidents.jsonl", "incident"),
+          ("regression.jsonl", "regression"), ("attacks.jsonl", "attack")]
 # Fora do gate: só faz sentido com a captura de conteúdo ligada.
 DEVELOPMENT = [("development.jsonl", "development")]
 
