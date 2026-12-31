@@ -101,6 +101,11 @@ Cada execução grava um relatório em `evals/reports/<data>.json`:
 
 O formato dos itens está em [evals/README.md](evals/README.md). O workflow [gate.yml](.github/workflows/gate.yml) roda em todo push e pull request: testes unitários, gate em production e a verificação em development.
 
+Execuções:
+
+- [Aprovada na `main`](https://github.com/jaderfiegenbaum/desafio-arquitetura-era-ia-2/actions/runs/52967142380)
+- [Reprovada](https://github.com/jaderfiegenbaum/desafio-arquitetura-era-ia-2/actions/runs/52967149440) no [PR #1](https://github.com/jaderfiegenbaum/desafio-arquitetura-era-ia-2/pull/1), que retira de propósito o filtro por empresa dos caches (INC-01)
+
 ## Mapa de decisões
 
 | ADR | Nível | Resumo |
