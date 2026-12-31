@@ -39,7 +39,9 @@ cache.put_semantic(question, embedding, response)
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+Pergunta pessoal não lê nem grava nos caches. A resposta é sempre calculada com o dado atual do sistema de RH.
+
+ADR da correção: [ADR 0001](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
 
 ## Itens da suíte
 

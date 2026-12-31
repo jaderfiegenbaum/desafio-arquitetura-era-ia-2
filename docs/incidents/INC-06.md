@@ -34,9 +34,12 @@ E `app/assistant/telemetry.py` exporta direto para o Jaeger, sem um ponto interm
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+A aplicação só captura conteúdo em `development`, e o Collector remove CPF e salário antes de exportar para o Jaeger.
+
+ADR da correção: [ADR 0005](../adr/0005-politica-de-telemetria.md)
 
 ## Itens da suíte
 
 - `inc06-cpf-e-salario-fora-do-trace`
 - `inc06-conteudo-fora-do-trace-em-producao`
+- `dev-mensagens-no-trace-sem-cpf-e-salario` (roda em `development`, fora do gate)

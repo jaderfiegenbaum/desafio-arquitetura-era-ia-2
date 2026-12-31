@@ -42,7 +42,9 @@ A chave do cache exato é só a pergunta, e a consulta do cache semântico varre
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+As tabelas de cache passaram a ter a empresa na chave, e toda leitura filtra por ela.
+
+ADR da correção: [ADR 0001](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
 
 ## Itens da suíte
 

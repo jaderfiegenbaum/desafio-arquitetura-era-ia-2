@@ -38,7 +38,9 @@ O conteúdo do documento segue da publicação até a resposta sem nenhuma verif
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+O conteúdo é verificado na publicação (recusa com `422`), na montagem do contexto e na saída, em `app/assistant/guard.py`.
+
+ADR da correção: [ADR 0004](../adr/0004-defesa-contra-conteudo-hostil.md)
 
 ## Itens da suíte
 

@@ -41,7 +41,9 @@ E nem `reindex` nem as rotas de publicação e remoção em `main.py` tocam nas 
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+`reindex` remove os trechos de documentos que não existem mais. Toda mudança na base incrementa a versão do índice e descarta as respostas guardadas da empresa.
+
+ADR da correção: [ADR 0002](../adr/0002-invalidacao-de-derivados.md)
 
 ## Itens da suíte
 

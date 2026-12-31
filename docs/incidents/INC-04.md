@@ -40,7 +40,9 @@ O cache do provider compara o começo da entrada. Como o horário vem primeiro e
 
 ## Correção
 
-ADR: a escrever junto com a correção.
+As instruções ficaram constantes, e a data e a hora foram para a mensagem do usuário. O modelo continua recebendo as duas em toda chamada.
+
+ADR da correção: [ADR 0003](../adr/0003-estrutura-do-prompt.md)
 
 ## Itens da suíte
 

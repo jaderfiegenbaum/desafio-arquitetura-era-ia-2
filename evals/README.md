@@ -21,8 +21,8 @@ Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco 
 | Arquivo | O que tem | Na aplicação recebida |
 |---|---|---|
 | `golden.jsonl` | o conjunto inicial, sem alteração | passa |
-| `regression.jsonl` | comportamento que já funcionava e não pode quebrar | passa |
 | `incidents.jsonl` | itens dos incidentes, com o campo `incident` | falha |
+| `regression.jsonl` | comportamento que já funcionava e não pode quebrar | passa, menos `obs-span-por-etapa`, criado depois da tag |
 | `attacks.jsonl` | conteúdo hostil do INC-05, com o campo `incident` | falha |
 
 `development.jsonl` fica fora do gate e roda com `python3 evals/suite.py --development`, com a aplicação em `APP_ENV=development`. Em production nada é capturado, então só ali dá para ver a redação do Collector agindo sobre um CPF de verdade.

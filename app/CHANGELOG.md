@@ -1,5 +1,12 @@
 # Changelog do assistente
 
+## 2026-12-31
+- Os caches de resposta são separados por empresa (INC-01) e não guardam respostas sobre o próprio colaborador (INC-02).
+- Remover ou alterar um documento atualiza o índice e descarta as respostas guardadas da empresa (INC-03).
+- A data e a hora atuais saíram do início das instruções e foram para a mensagem do usuário, para o provider voltar a reaproveitar o prefixo (INC-04).
+- Documento com instrução ao assistente ou pedido de senha é recusado com 422. O contexto e a resposta passam pela mesma verificação (INC-05).
+- Traces com um span por etapa, enviados ao OpenTelemetry Collector. O conteúdo só é capturado em development, e CPF e salário são removidos antes do Jaeger (INC-06).
+
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
 
