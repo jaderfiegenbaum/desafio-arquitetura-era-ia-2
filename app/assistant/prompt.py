@@ -1,4 +1,9 @@
-"""Montagem das mensagens enviadas ao modelo."""
+"""Montagem das mensagens enviadas ao modelo.
+
+O provider cobra menos pela entrada que repete o começo de uma chamada recente. Por isso a
+mensagem system é sempre a mesma, e tudo que varia (pergunta, data e hora, contexto) fica na
+mensagem do usuário.
+"""
 
 from datetime import datetime, timedelta, timezone
 
@@ -63,11 +68,6 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
-def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
-
-
 def employee_block(employee: dict) -> str:
     return (
         "[source: colaborador]\n"
@@ -85,10 +85,13 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
         blocks.append(employee_block(employee))
     for c in chunks:
         blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
+    # A pergunta ocupa uma linha só. Com quebras de linha ela poderia abrir um bloco de contexto falso.
+    question = " ".join(question.split())
     user = (
         "TASK: answer\n"
         f"QUESTION: {question}\n"
+        f"DATA E HORA ATUAL: {datetime.now(BRT).isoformat(timespec='seconds')}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
-    return [{"role": "system", "content": system_prompt()}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": MANUAL}, {"role": "user", "content": user}]
